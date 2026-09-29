@@ -1,5 +1,3 @@
-# SDK 어댑터
-
 SDK마다 초기화하는 방법이 달라서, 그 차이를 어댑터 하나에 가둡니다. 어댑터는 "초기화 → span 하나 → flush"만 합니다. SDK API가 바뀌어도 고칠 곳이 적어야 하기 때문입니다.
 
 자세한 조사 기록(설치본 소스를 읽은 결과, 실측, 내부 결합 목록)은 저장소의 [docs/adapters.md](https://github.com/RosieOh/otel-canary/blob/main/docs/adapters.md)에 있습니다.
