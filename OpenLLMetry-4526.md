@@ -153,6 +153,7 @@ Fixes #4526
 | CLA (cla-assistant) | 서명 완료 |
 | CodeRabbit, GitGuardian | 통과 |
 | 메인테이너 리뷰 | 대기 |
+| 0.62.4 (2026-09-29 릴리스) | 수정이 빠진 채 나와서 그대로 재현됨. 2026-09-30 이슈에 [재현 결과](https://github.com/traceloop/openllmetry/issues/4526#issuecomment-5903472437)를 덧붙이고, PR 브랜치에 main을 합침 |
 
 이 저장소는 외부 PR이 잘 머지되지 않는 곳입니다. 기여처를 고를 때 측정한 코호트에서 외부인 PR 59개 중 머지된 것은 없었고, 81%가 열려 있었습니다 ([기여 노트](기여-노트)). 그래도 PR까지 올린 이유는 이렇습니다.
 
