@@ -2,9 +2,9 @@
 
 import하는 패키지를 의존성으로 적지 않아도, 다른 패키지가 대신 설치해 주는 동안에는 아무도 모릅니다. 그 "다른 패키지"가 바뀌자 드러난 사례입니다.
 
-**리뷰 대기** · Python · CLA 서명 완료
+**이슈 해결 (다른 기여자의 PR로 머지)** · Python · PR은 닫음
 
-[이슈 #4526](https://github.com/traceloop/openllmetry/issues/4526) · [PR #4527](https://github.com/traceloop/openllmetry/pull/4527) · 비슷한 사례 [appsignal-python #291](https://github.com/appsignal/appsignal-python/issues/291)
+[이슈 #4526](https://github.com/traceloop/openllmetry/issues/4526) · [PR #4527](https://github.com/traceloop/openllmetry/pull/4527) · 머지된 수정 [#4543](https://github.com/traceloop/openllmetry/pull/4543) · 비슷한 사례 [appsignal-python #291](https://github.com/appsignal/appsignal-python/issues/291)
 
 ## 한 줄 요약
 
@@ -13,7 +13,7 @@ import하는 패키지를 의존성으로 적지 않아도, 다른 패키지가 
 | **문제** | traceloop-sdk 0.62.3을 깨끗한 환경에 설치하면 `from traceloop.sdk import Traceloop`부터 `ModuleNotFoundError`로 실패했습니다. |
 | **원인** | SDK가 `requests`와 `httpx`를 import하면서 둘 다 의존성으로 선언하지 않았습니다. OTel 1.44까지는 OTel exporter가 `requests`를 대신 설치해 줘서 가려져 있었습니다. |
 | **해결** | 두 패키지를 의존성에 추가하는 두 줄짜리 PR을 올렸습니다. |
-| **상태** | CLA 서명, CodeRabbit·GitGuardian 검사 통과. 메인테이너 리뷰 대기 (2026-09-29 기준) |
+| **결과** | 3일 뒤 다른 기여자가 같은 변경에 패키징 테스트를 더한 #4543을 올렸고, 메인테이너가 그쪽을 머지해 이슈가 닫혔습니다 (2026-10-05). #4527은 닫았습니다. |
 
 ## 먼저 알아둘 개념
 
@@ -146,27 +146,33 @@ uv lock also refreshes the local path packages to 0.62.3.
 Fixes #4526
 ```
 
-## 지금 상태와 기대치
+## 결과: 다른 PR로 머지됐다
 
-| 항목 | 상태 |
+| 때 | 일 |
 |---|---|
-| CLA (cla-assistant) | 서명 완료 |
-| CodeRabbit, GitGuardian | 통과 |
-| 메인테이너 리뷰 | 대기 |
-| 0.62.4 (2026-09-29 릴리스) | 수정이 빠진 채 나와서 그대로 재현됨. 2026-09-30 이슈에 [재현 결과](https://github.com/traceloop/openllmetry/issues/4526#issuecomment-5903472437)를 덧붙이고, PR 브랜치에 main을 합침 |
+| 2026-09-29 | 이슈 #4526과 PR #4527을 올림. CLA 서명, CodeRabbit·GitGuardian 통과. 첫 기여자라 CI는 메인테이너 승인 대기 |
+| 2026-09-29 | 0.62.4가 수정 없이 릴리스됨 |
+| 2026-09-30 | 이슈에 [0.62.4에서도 재현된다는 결과](https://github.com/traceloop/openllmetry/issues/4526#issuecomment-5903472437)를 덧붙이고, PR 브랜치에 main을 합침 |
+| 2026-10-02 | 다른 기여자(SwatiPoojary)가 같은 변경에 패키징 테스트를 더한 [#4543](https://github.com/traceloop/openllmetry/pull/4543)을 올림 |
+| 2026-10-04 | 메인테이너(doronkopit5)가 #4543에 "httpx 범위를 `>=0.23.0,<1`로 낮춰 달라"고 리뷰. #4527에 있던 범위와 같음 |
+| 2026-10-05 | #4543 머지, 이슈 #4526 닫힘 |
+| 2026-10-06 | "같은 변경이 #4543으로 들어갔다"는 댓글과 함께 #4527을 닫음 |
+
+#4527은 리뷰를 받지 못했지만, 보고한 원인과 고치는 방법(두 패키지 선언, 같은 버전 범위)은 그대로 main에 들어갔습니다. #4543도 본문 첫 줄이 "Fixes #4526"입니다.
 
 이 저장소는 외부 PR이 잘 머지되지 않는 곳입니다. 기여처를 고를 때 측정한 코호트에서 외부인 PR 59개 중 머지된 것은 없었고, 81%가 열려 있었습니다 ([기여 노트](기여-노트)). 그래도 PR까지 올린 이유는 이렇습니다.
 
 - 이슈만으로도 같은 오류를 만난 사용자가 원인과 우회 방법(`requests`, `httpx`를 직접 설치)을 찾을 수 있습니다.
 - 수정이 두 줄이라 리뷰 부담이 작습니다. 메인테이너가 직접 고치더라도 그대로 가져다 쓸 수 있습니다.
 
-otel-canary 대시보드에서는 traceloop의 8셀이 모두 FAIL입니다. 이 수정이 릴리스되면 다음 날부터 PASS로 바뀌어야 합니다. 바뀌지 않는다면 그것도 새로운 발견입니다.
+otel-canary 대시보드에서는 traceloop의 8셀이 아직 모두 FAIL입니다. 수정이 담긴 릴리스가 나오면 다음 날부터 PASS로 바뀌어야 합니다. 바뀌지 않는다면 그것도 새로운 발견입니다.
 
 ## 배운 점
 
 - **대조군을 돌립니다.** "새 버전에서 깨졌다"를 확인하려면 이전 버전에서도 돌려 봐야 합니다. 이번엔 이전 버전에서 다른 이유로 깨지는 것을 보고 원인을 바로잡았습니다.
 - **선언 누락은 다른 패키지가 가려줍니다.** 개발 환경이나 함께 쓰는 패키지가 대신 설치해 주는 동안에는 드러나지 않습니다. 깨끗한 환경에서 wheel로 설치해 봐야 합니다.
 - **작은 PR일수록 근거를 적습니다.** 두 줄짜리 변경이라도 버전 범위의 근거와 lock 파일 변경 이유를 적어 두면 리뷰가 빨라집니다.
+- **첫 PR은 메인테이너 눈에 띄기 어렵습니다.** CI 승인조차 받지 못한 PR은 목록에서 묻히기 쉽고, 그사이 다른 사람의 PR이 먼저 리뷰될 수 있습니다. 머지가 드문 저장소에서는 이슈 보고 자체를 주된 기여로 보고, 중복 PR이 머지되면 깔끔하게 닫는 것까지가 마무리입니다.
 - **같은 유형은 또 나옵니다.** traceloop, Logfire 5.1.1, appsignal이 모두 `requests`를 OTel을 통해 간접적으로 얻고 있었습니다. 그래서 otel-canary에 선언되지 않은 의존성 검사([#9](https://github.com/RosieOh/otel-canary/issues/9))를 계획했습니다.
 
 ## 스스로 설명해보기
