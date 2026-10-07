@@ -2,7 +2,7 @@
 
 오류 메시지 한 줄을 고친 작은 변경이지만, 운영자가 장애 원인을 찾는 시간과 비밀 정보 노출을 함께 다룬 사례입니다.
 
-**리뷰 대기** (10/6 리마인드) · Go · DCO · kind/fix
+**리뷰 대기** (10/6 리마인드, 10/7 리뷰어 davidjumani 지정) · Go · DCO · kind/fix
 
 [이슈 #14750](https://github.com/kgateway-dev/kgateway/issues/14750) · [PR #14769](https://github.com/kgateway-dev/kgateway/pull/14769) · [선점 코멘트](https://github.com/kgateway-dev/kgateway/issues/14750#issuecomment-5882110580)
 

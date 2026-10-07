@@ -2,7 +2,7 @@
 
 LLM 관측성 SDK가 OpenTelemetry Python의 **새 버전과 아직 릴리스되지 않은 main**에서도 동작하는지 매일 확인하는 호환성 카나리입니다.
 
-- **대시보드**: https://rosieoh.github.io/otel-canary/ (매일 한국 시간 오전 6시 17분쯤 갱신)
+- **대시보드**: https://rosieoh.github.io/otel-canary/ (매일 오전 중 갱신)
 - **저장소**: https://github.com/RosieOh/otel-canary
 
 ## 왜 만들었나
