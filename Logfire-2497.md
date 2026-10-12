@@ -2,7 +2,7 @@
 
 정상일 때는 아무 문제가 없고, 서버가 잠깐 죽었을 때만 데이터가 사라지는 회귀입니다. 예외도 나지 않아서 가장 발견하기 어려운 종류입니다.
 
-**분류 대기** · Python · 장애 주입 실험 · 후속 수정 PR [#2503](https://github.com/pydantic/logfire/pull/2503) (다른 기여자, 1.45.1에서 동작 확인)
+**이슈 해결** (제안한 방향의 [#2503](https://github.com/pydantic/logfire/pull/2503)이 머지됨) · Python · 장애 주입 실험
 
 [이슈 #2497](https://github.com/pydantic/logfire/issues/2497) · 원인이 된 OTel 변경 [opentelemetry-python#5389](https://github.com/open-telemetry/opentelemetry-python/pull/5389)
 
@@ -14,7 +14,7 @@
 | **원인** | 1.45의 전송 계층은 세션의 `post()`가 아니라 `request()`를 부릅니다. Logfire는 재시도와 디스크 재시도를 `post()`에만 걸어 두었습니다. |
 | **한 일** | 장애 주입 실험으로 확인하고, Logfire가 OTel 상한을 올릴 때 참고하도록 이슈로 알렸습니다. |
 | **영향** | 지금은 logfire가 `<1.45` 상한을 두고 있어서 사용자에게 당장 영향은 없습니다. 상한을 올리는 순간 드러납니다. |
-| **이후** | 2026-10-02 다른 기여자가 이슈에서 제안한 방향(`request()`로 오는 POST도 재시도 경로로 보내기)대로 고치는 [#2503](https://github.com/pydantic/logfire/pull/2503)을 올렸습니다. 다른 회사 저장소(traide-core-python)는 OTel 1.45 업그레이드를 미루는 근거로 이 이슈를 링크했습니다. OTel 1.45.1(2026-10-06)에서도 재현되고 #2503이 이를 고친다는 것을 확인해 [이슈에 공유](https://github.com/pydantic/logfire/issues/2497#issuecomment-6029190023)했습니다. 메인테이너 답은 아직 없습니다 (2026-10-07). |
+| **이후** | 2026-10-02 다른 기여자가 이슈에서 제안한 방향(`request()`로 오는 POST도 재시도 경로로 보내기)대로 고치는 [#2503](https://github.com/pydantic/logfire/pull/2503)을 올렸습니다. 다른 회사 저장소(traide-core-python)는 OTel 1.45 업그레이드를 미루는 근거로 이 이슈를 링크했습니다. OTel 1.45.1(2026-10-06)에서도 재현되고 #2503이 이를 고친다는 것을 확인해 [이슈에 공유](https://github.com/pydantic/logfire/issues/2497#issuecomment-6029190023)했습니다. 2026-10-10에 메인테이너 alexmojaki가 #2503을 머지하고 이 이슈를 닫았습니다. 5.2 릴리스용 백포트가 진행 중입니다. |
 
 ## 먼저 알아둘 개념
 

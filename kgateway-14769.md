@@ -2,7 +2,7 @@
 
 오류 메시지 한 줄을 고친 작은 변경이지만, 운영자가 장애 원인을 찾는 시간과 비밀 정보 노출을 함께 다룬 사례입니다.
 
-**리뷰 대기** (10/6 리마인드, 10/7 리뷰어 davidjumani 지정) · Go · DCO · kind/fix
+**리뷰 반영 중** (10/9 리뷰, 10/12 반영) · Go · DCO · kind/fix
 
 [이슈 #14750](https://github.com/kgateway-dev/kgateway/issues/14750) · [PR #14769](https://github.com/kgateway-dev/kgateway/pull/14769) · [선점 코멘트](https://github.com/kgateway-dev/kgateway/issues/14750#issuecomment-5882110580)
 
@@ -12,7 +12,7 @@
 |---|---|
 | **문제** | 로그인 공급자(IdP)의 설정을 가져오지 못하면 TrafficPolicy 상태에 `unexpected status code 503`만 떠서, 공급자가 여러 개일 때 어느 쪽이 죽었는지 알 수 없었습니다. |
 | **해결** | 오류 메시지에 discovery URL을 넣되, URL 안의 비밀번호는 `url.Redacted()`로 가렸습니다. 기존 로그의 `issuer_uri` 필드에도 같은 마스킹을 적용했습니다. |
-| **상태** | DCO와 labeler 필수 검사는 통과했습니다. 메인테이너의 CI 실행 승인과 리뷰를 기다리고 있습니다 (2026-09-29 기준). |
+| **상태** | CI 검사 30개가 모두 통과했고, 리뷰어의 제안(어느 GatewayExtension인지도 표시)을 반영해 다시 리뷰를 기다리고 있습니다 (2026-10-12 기준). |
 
 ## 먼저 알아둘 개념
 
@@ -189,7 +189,11 @@ kgateway의 PR 전 체크리스트(`CLAUDE.md`, `AGENTS.md`)에 적힌 검사를
 | 2026-09-24 20:36 | 이슈 #14750이 `kind/fix` 라벨로 올라옵니다. |
 | 2026-09-29 10:50 | 이슈에 선점 코멘트를 남깁니다. 이슈가 제안한 방법을 따르겠다고 밝히고, 쿼리 문자열은 남기자는 의견을 붙였습니다. |
 | 2026-09-29 11:07 | PR #14769를 제출합니다. DCO와 labeler 검사가 통과하고, `kind/fix`와 `release-note` 라벨이 자동으로 붙습니다. |
-| 지금 | 첫 기여자라 나머지 CI(단위 테스트, Lint, Verify 등)는 메인테이너 승인(`action_required`)을 기다리고 있습니다. |
+| 2026-10-06 11:37 | 일주일 동안 CI 승인이 없어, 이슈를 올린 DuncanDoyle에게 정중히 리마인드합니다. |
+| 2026-10-07 01:26 | 메인테이너 andy-fong이 리뷰어로 davidjumani를 지정합니다. |
+| 2026-10-09 06:48 | 리뷰어가 직접 main을 브랜치에 합치고 CI를 돌립니다. 검사 30개가 모두 통과합니다. |
+| 2026-10-09 06:56 | 리뷰 의견: status가 실패한 GatewayExtension의 이름도 보여주면 좋겠다. |
+| 2026-10-12 | 제안을 반영한 커밋(fb419b190)을 올리고 답글을 남깁니다. 새 커밋이라 CI는 다시 승인을 기다립니다. |
 
 ### kgateway만의 규칙 세 가지
 
@@ -212,6 +216,46 @@ in the status of TrafficPolicies that reference the GatewayExtension
 ```
 ````
 
+## 리뷰 반영: 어느 GatewayExtension인지도 표시
+
+리뷰어의 의견은 이랬습니다.
+
+> It might help to also wrap gatewayExtension.Err with gwExtNN in FetchGatewayExtension so the status names the failing GatewayExtension as well - as mentioned in the issue
+
+URL만으로는 "어느 주소가 실패했는지"는 알 수 있어도 "어느 리소스를 고쳐야 하는지"는 한 번 더 찾아야 합니다. 그래서 오류 앞에 GatewayExtension의 `네임스페이스/이름`을 붙였습니다. 바로 위의 "찾을 수 없음" 오류가 이미 쓰던 형태를 그대로 따랐습니다.
+
+```diff
+ // pkg/kgateway/extensions2/plugins/trafficpolicy/constructor.go
+ 	if gatewayExtension == nil {
+ 		return nil, fmt.Errorf("%s: %w", gwExtNN.String(), pluginutils.ErrGatewayExtensionNotFound)
+ 	}
+ 	if gatewayExtension.Err != nil {
+-		return gatewayExtension, gatewayExtension.Err
++		return gatewayExtension, fmt.Errorf("%s: %w", gwExtNN.String(), gatewayExtension.Err)
+ 	}
+```
+
+`%w`로 감쌌기 때문에 `errors.Is`로 원래 오류를 찾는 코드는 그대로 동작합니다.
+
+### 한 줄이지만 영향은 다섯 곳
+
+`FetchGatewayExtension`은 OIDC만 쓰는 함수가 아닙니다. ExtAuth, ExtProc, RateLimit, JWT, OAuth2 정책이 모두 이 함수로 GatewayExtension을 가져옵니다. 그래서 변환기(translator)의 기대 출력 파일 네 개가 함께 바뀌었습니다.
+
+```diff
+-          message: 'extauth: failed to resolve ExtAuth gRPC backend: missing reference grant'
++          message: 'extauth: denied/denied-extauth-ext: failed to resolve ExtAuth gRPC backend: missing reference grant'
+```
+
+| 확인 항목 | 결과 |
+|---|---|
+| 새 테스트 `TestFetchGatewayExtensionErrorNamesTheExtension` (실패, 없음, 정상 세 경우) | 통과. 수정을 빼면 실패하는 것도 확인 |
+| trafficpolicy 패키지 전체 테스트 · Go 1.26.8 | 통과 |
+| translator 테스트 · Go 1.26.8 | 기대 출력 4개를 갱신한 뒤 통과 |
+| 저장소 전용 golangci-lint | 이슈 0개 |
+| `make verify` | 차이 없음 |
+
+기대 출력은 전체를 다시 만들지 않고, 실패한 네 케이스만 지정해서 갱신했습니다. 전체를 갱신하면 관련 없는 파일이 섞여 들어갈 수 있기 때문입니다. PR 설명과 release note도 바뀐 범위에 맞게 고쳤습니다.
+
 ## 남은 이야기
 
 ### 재시도하면 URL이 여러 번 나온다
@@ -230,8 +274,8 @@ All attempts fail:
 
 ### 메인테이너의 답을 기다리는 것
 
-- 쿼리 문자열을 남긴 결정에 대한 의견
-- CI 실행 승인과 코드 리뷰. 이 저장소의 외부 PR은 머지까지 중앙값 약 2.4일이 걸렸습니다.
+- 쿼리 문자열을 남긴 결정에 대한 의견 (리뷰에서 언급이 없었습니다)
+- 반영한 커밋에 대한 재리뷰와 승인. 새 커밋이 올라가면 CI도 다시 승인이 필요합니다.
 
 ## 배운 점
 
@@ -240,6 +284,8 @@ All attempts fail:
 - **메시지를 바꾸기 전에 그 문자열을 쓰는 곳을 찾습니다.** 이번에는 `sameOutcome`이 오류 문자열을 비교하고 있었습니다.
 - **저장소의 규칙은 필수 검사입니다.** DCO, PR 템플릿, labeler를 지키지 않으면 코드와 상관없이 CI에서 떨어집니다.
 - **범위를 지킵니다.** 재시도 메시지 중복처럼 발견한 다른 문제는 고치지 않고 설명에 남겼습니다.
+- **공용 함수를 고치면 호출하는 곳을 모두 봅니다.** 리뷰에서 요청받은 한 줄이 다섯 종류의 정책에 영향을 줬고, 기대 출력 파일까지 갱신해야 했습니다.
+- **조용한 PR은 정중하게 한 번 알립니다.** 일주일 뒤 리마인드를 남기자 하루 안에 리뷰어가 지정됐습니다.
 
 ## 스스로 설명해보기
 
