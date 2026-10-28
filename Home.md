@@ -48,9 +48,9 @@ SDK 5개를 전송 방식별로, 네 가지 설치 조건에서 확인합니다.
 
 - [기여 노트](기여-노트): 전체 현황과 기여할 곳을 고른 방법
 - [Phoenix #16549](Phoenix-16549): OTel 1.45에서 `register()`가 죽던 버그 수정 (머지, 0.17.2 배포)
-- [kgateway #14769](kgateway-14769): OIDC 연결 실패 메시지에 URL 표시
+- [kgateway #14769](kgateway-14769): OIDC 연결 실패 메시지에 URL 표시 (머지, v2.5.0-rc.1)
 - [OpenLLMetry #4526·#4527](OpenLLMetry-4526): traceloop-sdk의 선언되지 않은 의존성
-- [Logfire #2497](Logfire-2497): OTel 1.45가 재시도를 우회하는 문제
+- [Logfire #2497](Logfire-2497): OTel 1.45가 재시도를 우회하는 문제 (5.2.0에서 수정)
 - [기여처 분석 스크립트](기여처-분석-스크립트)
 
 > OpenTelemetry 프로젝트나 CNCF와 관계없는 개인 프로젝트입니다.

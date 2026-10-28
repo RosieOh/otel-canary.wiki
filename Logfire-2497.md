@@ -2,7 +2,7 @@
 
 정상일 때는 아무 문제가 없고, 서버가 잠깐 죽었을 때만 데이터가 사라지는 회귀입니다. 예외도 나지 않아서 가장 발견하기 어려운 종류입니다.
 
-**이슈 해결** (제안한 방향의 [#2503](https://github.com/pydantic/logfire/pull/2503)이 머지됨) · Python · 장애 주입 실험
+**이슈 해결 · 5.2.0으로 배포** (제안한 방향의 [#2503](https://github.com/pydantic/logfire/pull/2503)) · Python · 장애 주입 실험
 
 [이슈 #2497](https://github.com/pydantic/logfire/issues/2497) · 원인이 된 OTel 변경 [opentelemetry-python#5389](https://github.com/open-telemetry/opentelemetry-python/pull/5389)
 
@@ -155,6 +155,12 @@ print("delivered at", delivered[0] if delivered else None)
 | 수정 PR #2503 (9fbbac04b) + OTel 1.45.1 | `DiskRetryer`로 넘어가 22~26초에 도착 |
 
 1.45.1이 `requests`를 다시 설치해 주면서 logfire 5.1.1의 import 문제는 사라졌습니다. 그래서 상한을 올리려 하기 쉬운 시점이라, 결과를 [이슈에 공유](https://github.com/pydantic/logfire/issues/2497#issuecomment-6029190023)했습니다. 다른 기여자의 #2503이 실제로 문제를 고친다는 것도 함께 확인했습니다.
+
+## 배포 확인: Logfire 5.2.0 (2026-10-14)
+
+5.2.0 릴리스 노트에 "Fix OTLP byte POST retries through Session.request (#2503)"와 "Support OpenTelemetry 1.45 (#2536)"가 함께 실렸습니다. 재시도를 고친 뒤에 상한을 `<1.46`으로 올린 것입니다.
+
+5.2.0을 기본 설치(OTel 1.45.1)로 받아 같은 실험을 두 번 돌렸습니다. 두 번 모두 `DiskRetryer`로 넘어가 18.8초, 24.6초에 도착했습니다. otel-canary 대시보드의 Logfire 네 칸도 모두 PASS가 됐고, 이제 Phoenix 0.17.2와 같은 환경에 설치됩니다.
 
 ## 제안한 방향
 

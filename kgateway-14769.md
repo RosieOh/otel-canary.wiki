@@ -2,7 +2,7 @@
 
 오류 메시지 한 줄을 고친 작은 변경이지만, 운영자가 장애 원인을 찾는 시간과 비밀 정보 노출을 함께 다룬 사례입니다.
 
-**리뷰 반영 중** (10/9 리뷰, 10/12 반영) · Go · DCO · kind/fix
+**머지됨** (2026-10-15) · v2.5.0-rc.1 · Go · DCO · kind/fix
 
 [이슈 #14750](https://github.com/kgateway-dev/kgateway/issues/14750) · [PR #14769](https://github.com/kgateway-dev/kgateway/pull/14769) · [선점 코멘트](https://github.com/kgateway-dev/kgateway/issues/14750#issuecomment-5882110580)
 
@@ -12,7 +12,7 @@
 |---|---|
 | **문제** | 로그인 공급자(IdP)의 설정을 가져오지 못하면 TrafficPolicy 상태에 `unexpected status code 503`만 떠서, 공급자가 여러 개일 때 어느 쪽이 죽었는지 알 수 없었습니다. |
 | **해결** | 오류 메시지에 discovery URL을 넣되, URL 안의 비밀번호는 `url.Redacted()`로 가렸습니다. 기존 로그의 `issuer_uri` 필드에도 같은 마스킹을 적용했습니다. |
-| **상태** | CI 검사 30개가 모두 통과했고, 리뷰어의 제안(어느 GatewayExtension인지도 표시)을 반영해 다시 리뷰를 기다리고 있습니다 (2026-10-12 기준). |
+| **결과** | 리뷰어의 제안(어느 GatewayExtension인지도 표시)까지 반영해 2026-10-15에 머지됐습니다. v2.5.0-beta.2와 v2.5.0-rc.1 릴리스 노트에 실렸습니다. |
 
 ## 먼저 알아둘 개념
 
@@ -193,7 +193,11 @@ kgateway의 PR 전 체크리스트(`CLAUDE.md`, `AGENTS.md`)에 적힌 검사를
 | 2026-10-07 01:26 | 메인테이너 andy-fong이 리뷰어로 davidjumani를 지정합니다. |
 | 2026-10-09 06:48 | 리뷰어가 직접 main을 브랜치에 합치고 CI를 돌립니다. 검사 30개가 모두 통과합니다. |
 | 2026-10-09 06:56 | 리뷰 의견: status가 실패한 GatewayExtension의 이름도 보여주면 좋겠다. |
-| 2026-10-12 | 제안을 반영한 커밋(fb419b190)을 올리고 답글을 남깁니다. 새 커밋이라 CI는 다시 승인을 기다립니다. |
+| 2026-10-12 | 제안을 반영한 커밋(fb419b190)을 올리고 답글을 남깁니다. |
+| 2026-10-14 01:12 | 리뷰어가 main을 다시 합치고 CI를 돌립니다. 반영 커밋을 포함해 검사 30개가 모두 통과합니다. |
+| 2026-10-15 02:32 | 리뷰어가 승인하고 머지 큐에 넣습니다. |
+| 2026-10-15 03:00 | 머지됩니다([9e4d8c55](https://github.com/kgateway-dev/kgateway/commit/9e4d8c5592e3db98982ca84966cc15128ed6d593)). PR을 낸 지 16일, 리뷰 반영 뒤 2일 반 만입니다. 이슈 #14750도 닫힙니다. |
+| 2026-10-22, 10-28 | v2.5.0-beta.2와 v2.5.0-rc.1 릴리스 노트에 실립니다. |
 
 ### kgateway만의 규칙 세 가지
 
@@ -272,10 +276,14 @@ All attempts fail:
 
 `retry.LastErrorOnly(true)`를 쓰면 마지막 오류만 남길 수 있습니다. 하지만 캐시되는 오류 메시지 자체가 바뀌는 별도의 변경이라 이번 PR에서는 빼고, PR 설명의 Additional Notes에 적어 두었습니다.
 
-### 메인테이너의 답을 기다리는 것
+### 머지 뒤 남은 것
 
-- 쿼리 문자열을 남긴 결정에 대한 의견 (리뷰에서 언급이 없었습니다)
-- 반영한 커밋에 대한 재리뷰와 승인. 새 커밋이 올라가면 CI도 다시 승인이 필요합니다.
+- 쿼리 문자열을 남긴 결정은 리뷰에서 언급 없이 그대로 받아들여졌습니다.
+- 릴리스 노트에는 PR 설명의 release-note 블록이 그대로 실렸습니다.
+
+```text
+* fix: The status of a TrafficPolicy now names the failing GatewayExtension, and OpenID discovery failures name the discovery URL with any password masked (#14769)
+```
 
 ## 배운 점
 
